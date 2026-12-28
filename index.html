@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Candidate Login</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Georgia, "Times New Roman", Times, serif;
+      background-color: #ececec;
+      color: #222222;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Teal Bar */
+    .top-bar {
+      width: 100%;
+      height: 36px;
+      background-color: #3a8c9d;
+    }
+
+    /* White Header Banner */
+    .site-header {
+      width: 100%;
+      height: 118px;
+      background-color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 16px;
+      overflow: hidden;
+    }
+
+    .header-logo-img {
+      max-height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+      display: none;
+    }
+
+    .header-logo-img.visible {
+      display: block;
+    }
+
+    .header-local-btn {
+      position: absolute;
+      right: 14px;
+      bottom: 8px;
+      background-color: rgba(255, 255, 255, 0.92);
+      color: #3a8c9d;
+      border: 1px dashed #9fc5cd;
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .header-local-btn:hover {
+      background-color: #eef7f8;
+    }
+
+    .site-header.has-image .header-local-btn {
+      opacity: 0;
+    }
+
+    .site-header.has-image:hover .header-local-btn,
+    .site-header.has-image:focus-within .header-local-btn {
+      opacity: 1;
+    }
+
+    .hidden-file-input {
+      display: none;
+    }
+
+    /* Main Content Area */
+    .main-container {
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 36px 16px 56px;
+    }
+
+    /* Login Card */
+    .login-card {
+      width: 100%;
+      max-width: 635px;
+      background-color: #ffffff;
+      border-radius: 6px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.26);
+      overflow: hidden;
+      transition: max-width 0.2s ease;
+    }
+
+    .login-card.dashboard-open {
+      max-width: 900px;
+    }
+
+    .card-header {
+      background: linear-gradient(180deg, #4397a8 0%, #378798 100%);
+      color: #ffffff;
+      text-align: center;
+      padding: 10px 16px 11px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      border-bottom: 1px solid #2e7584;
+    }
+
+    .card-body {
+      padding: 14px 28px 26px;
+    }
+
+    .card-subtitle {
+      text-align: center;
+      font-size: 14.5px;
+      color: #222222;
+      margin-bottom: 42px;
+      line-height: 1.4;
+    }
+
+    .login-form {
+      width: 100%;
+      max-width: 392px;
+      margin: 0 auto;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1f1f1f;
+      margin-bottom: 6px;
+      letter-spacing: 0.1px;
+    }
+
+    .required-star {
+      color: #d93025;
+      margin-left: 2px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .form-control {
+      width: 100%;
+      height: 36px;
+      padding: 6px 12px;
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: 14px;
+      color: #222222;
+      background-color: #ffffff;
+      border: 1px solid #c9ced3;
+      border-radius: 4px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .form-control::placeholder {
+      color: #8c959e;
+    }
+
+    .form-control:focus {
+      border-color: #3a8c9d;
+      box-shadow: 0 0 0 2px rgba(58, 140, 157, 0.18);
+    }
+
+    .password-input {
+      padding-right: 40px;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 4px 6px;
+      color: #333333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 3px;
+    }
+
+    .toggle-password:hover {
+      color: #3a8c9d;
+    }
+
+    .toggle-password svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    .status-message {
+      display: none;
+      font-size: 13.5px;
+      padding: 9px 12px;
+      border-radius: 4px;
+      margin-top: 4px;
+      margin-bottom: 14px;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .status-message.error {
+      display: block;
+      background-color: #fdecea;
+      color: #b71c1c;
+      border: 1px solid #f5c2c0;
+    }
+
+    .status-message.success {
+      display: block;
+      background-color: #e8f5e9;
+      color: #1b5e20;
+      border: 1px solid #b9dfb9;
+    }
+
+    .login-btn-wrapper {
+      text-align: center;
+      margin-top: 28px;
+      margin-bottom: 12px;
+    }
+
+    .btn-login {
+      background-color: #3a8c9d;
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      padding: 9px 22px;
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-login:hover {
+      background-color: #2f7786;
+    }
+
+    .btn-login:active {
+      background-color: #276572;
+    }
+
+    /* Card Footer */
+    .card-footer {
+      background-color: #3a8c9d;
+      padding: 9px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+
+    .btn-footer {
+      background-color: #ffffff;
+      color: #1f1f1f;
+      border: none;
+      border-radius: 4px;
+      padding: 8px 20px;
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: 13.5px;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-footer:hover {
+      background-color: #f2f7f8;
+    }
+
+    /* Logged-in Dashboard View */
+    .dashboard-view {
+      display: none;
+      padding: 24px 28px 28px;
+    }
+
+    .dashboard-view.active {
+      display: block;
+    }
+
+    .welcome-banner {
+      background-color: #eef7f8;
+      border: 1px solid #b8d8de;
+      border-radius: 4px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .welcome-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #235f6b;
+      margin-bottom: 4px;
+    }
+
+    .welcome-sub {
+      font-size: 13.5px;
+      color: #333333;
+    }
+
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 22px;
+      font-size: 14px;
+    }
+
+    .info-table th,
+    .info-table td {
+      border: 1px solid #d7dfe2;
+      padding: 10px 14px;
+      text-align: left;
+    }
+
+    .info-table th {
+      background-color: #f5f8f9;
+      color: #222222;
+      width: 42%;
+      font-weight: 700;
+    }
+
+    .badge-status {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      background-color: #e8f5e9;
+      color: #1b5e20;
+      border: 1px solid #b9dfb9;
+    }
+
+    /* Confidential Document Viewer */
+    .document-section {
+      border: 1px solid #cfd9dc;
+      border-radius: 4px;
+      background-color: #f9fbfc;
+      margin-bottom: 22px;
+      overflow: hidden;
+    }
+
+    .document-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background-color: #eef5f7;
+      border-bottom: 1px solid #cfd9dc;
+    }
+
+    .document-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #235f6b;
+    }
+
+    .document-toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-small {
+      background-color: #ffffff;
+      color: #235f6b;
+      border: 1px solid #9fc5cd;
+      border-radius: 4px;
+      padding: 5px 12px;
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .btn-small:hover {
+      background-color: #e4f1f4;
+    }
+
+    .document-frame-wrap {
+      padding: 14px;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #ffffff;
+    }
+
+    .doc-pdf-frame {
+      width: 100%;
+      height: 540px;
+      border: 1px solid #d7dfe2;
+      border-radius: 3px;
+      display: none;
+    }
+
+    .doc-img-preview {
+      max-width: 100%;
+      max-height: 600px;
+      height: auto;
+      border: 1px solid #d7dfe2;
+      border-radius: 3px;
+      display: none;
+    }
+
+    .doc-placeholder {
+      text-align: center;
+      color: #4f5d63;
+      font-size: 13.5px;
+      line-height: 1.55;
+      max-width: 440px;
+      padding: 18px 12px;
+    }
+
+    .doc-placeholder strong {
+      color: #222222;
+    }
+
+    .doc-filename {
+      font-size: 12px;
+      color: #4f5d63;
+      margin-top: 6px;
+    }
+
+    .dashboard-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* In-Page Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.45);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background-color: #ffffff;
+      border-radius: 6px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      background-color: #3a8c9d;
+      color: #ffffff;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    .modal-body {
+      padding: 20px 22px 22px;
+    }
+
+    .modal-footer-btns {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-secondary {
+      background-color: #e4e8eb;
+      color: #222222;
+      border: 1px solid #c9ced3;
+      border-radius: 4px;
+      padding: 8px 16px;
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background-color: #d6dce0;
+    }
+
+    @media (max-width: 520px) {
+      .site-header {
+        height: 76px;
+      }
+
+      .main-container {
+        padding: 24px 12px 40px;
+      }
+
+      .card-header {
+        font-size: 22px;
+      }
+
+      .card-body {
+        padding: 14px 18px 22px;
+      }
+
+      .card-subtitle {
+        margin-bottom: 28px;
+      }
+
+      .card-footer {
+        gap: 10px;
+      }
+
+      .btn-footer {
+        width: 100%;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar"></div>
+  <header class="site-header" id="siteHeader" aria-label="Portal header">
+    <img id="headerLogoImg" class="header-logo-img" alt="Header banner" />
+  </header>
+
+  <main class="main-container">
+    <section class="login-card" id="loginCard" aria-label="Candidate Login Portal">
+      <div class="card-header" id="cardHeaderTitle">Candidate Login</div>
+
+      <!-- Login Form View -->
+      <div id="loginView">
+        <div class="card-body">
+          <p class="card-subtitle">Login to Fill/Submit/View Application Form</p>
+
+          <form class="login-form" id="loginForm" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="userId">
+                USER ID:<span class="required-star">*</span>
+              </label>
+              <input
+                type="text"
+                id="userId"
+                name="userId"
+                class="form-control"
+                placeholder="Enter User ID"
+                autocomplete="username"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="password">
+                PASSWORD:<span class="required-star">*</span>
+              </label>
+              <div class="input-wrapper">
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  class="form-control password-input"
+                  placeholder="Enter Password"
+                  autocomplete="current-password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="toggle-password"
+                  id="togglePassword"
+                  aria-label="Show password"
+                  title="Show or hide password"
+                >
+                  <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div id="loginMessage" class="status-message" role="alert"></div>
+
+            <div class="login-btn-wrapper">
+              <button type="submit" class="btn-login">LOGIN</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card-footer">
+          <button type="button" class="btn-footer" id="forgotBtn">FORGOT USER ID/PASSWORD</button>
+          <button type="button" class="btn-footer" id="changePwdBtn">CHANGE PASSWORD</button>
+        </div>
+      </div>
+
+      <!-- Logged-in Candidate Dashboard View -->
+      <div id="dashboardView" class="dashboard-view">
+        <div class="welcome-banner">
+          <div class="welcome-title">Login Successful</div>
+          <div class="welcome-sub">Welcome, Candidate <strong id="displayUserId"></strong></div>
+        </div>
+
+        <table class="info-table">
+          <tbody>
+            <tr>
+              <th>User ID</th>
+              <td id="tableUserId"></td>
+            </tr>
+            <tr>
+              <th>Login Status</th>
+              <td><span class="badge-status">Authenticated</span></td>
+            </tr>
+            <tr>
+              <th>Login Time</th>
+              <td id="loginTime"></td>
+            </tr>
+            <tr>
+              <th>Application Portal</th>
+              <td>Ready to Fill / Submit / View Application Form</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="document-section" aria-label="Candidate Document Viewer">
+          <div class="document-toolbar">
+            <div>
+              <span class="document-title">Candidate Document</span>
+              <span class="doc-filename" id="docFileName"></span>
+            </div>
+            <div class="document-toolbar-actions">
+              <a id="openDocLink" class="btn-small" target="_blank" rel="noopener" style="text-decoration:none; display:none;">Open / Download</a>
+            </div>
+          </div>
+          <div class="document-frame-wrap">
+            <div class="doc-placeholder" id="docPlaceholder">
+              Document file not found. Make sure <strong>document.pdf</strong> is in the same folder as this HTML file
+              (or update <code>RESULT_DOCUMENT_FILE</code> in the script).
+            </div>
+            <iframe id="docPdfFrame" class="doc-pdf-frame" title="Candidate Document Preview"></iframe>
+            <img id="docImgPreview" class="doc-img-preview" alt="Candidate Document Preview" />
+          </div>
+        </div>
+
+        <div class="dashboard-actions">
+          <button type="button" class="btn-secondary" id="dashChangePwdBtn">CHANGE PASSWORD</button>
+          <button type="button" class="btn-login" id="logoutBtn">LOGOUT</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Forgot User ID / Password Modal -->
+  <div class="modal-overlay" id="forgotModal" role="dialog" aria-modal="true" aria-labelledby="forgotModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span id="forgotModalTitle">Forgot User ID / Password</span>
+        <button type="button" class="modal-close" id="closeForgotModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 13.5px; margin-bottom: 14px; color: #333;">
+          Enter your registered User ID to request recovery details.
+        </p>
+        <form id="forgotForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="forgotUserId">
+              USER ID:<span class="required-star">*</span>
+            </label>
+            <input type="text" id="forgotUserId" class="form-control" placeholder="Enter User ID" required />
+          </div>
+          <div id="forgotMessage" class="status-message" role="alert"></div>
+          <div class="modal-footer-btns">
+            <button type="button" class="btn-secondary" id="cancelForgotBtn">Cancel</button>
+            <button type="submit" class="btn-login">SUBMIT</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div class="modal-overlay" id="changePwdModal" role="dialog" aria-modal="true" aria-labelledby="changePwdModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span id="changePwdModalTitle">Change Password</span>
+        <button type="button" class="modal-close" id="closeChangePwdModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="changePwdForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="cpUserId">
+              USER ID:<span class="required-star">*</span>
+            </label>
+            <input type="text" id="cpUserId" class="form-control" placeholder="Enter User ID" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cpOldPwd">
+              OLD PASSWORD:<span class="required-star">*</span>
+            </label>
+            <input type="password" id="cpOldPwd" class="form-control" placeholder="Enter Old Password" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cpNewPwd">
+              NEW PASSWORD:<span class="required-star">*</span>
+            </label>
+            <input type="password" id="cpNewPwd" class="form-control" placeholder="Enter New Password" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cpConfirmPwd">
+              CONFIRM PASSWORD:<span class="required-star">*</span>
+            </label>
+            <input type="password" id="cpConfirmPwd" class="form-control" placeholder="Re-enter New Password" required />
+          </div>
+          <div id="changePwdMessage" class="status-message" role="alert"></div>
+          <div class="modal-footer-btns">
+            <button type="button" class="btn-secondary" id="cancelChangePwdBtn">Cancel</button>
+            <button type="submit" class="btn-login">UPDATE</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const VALID_USER_ID = "26014267";
+    let currentPassword = "Ajinkya@#1";
+
+    // Optional local files placed in the SAME folder as this HTML file:
+    // Nothing is uploaded anywhere; files are loaded only from your own device.
+    const HEADER_IMAGE_FILE = "header-banner.png";
+    const RESULT_DOCUMENT_FILE = "document.pdf";
+
+    const loginCard = document.getElementById("loginCard");
+    const siteHeader = document.getElementById("siteHeader");
+    const headerLogoImg = document.getElementById("headerLogoImg");
+
+    const openDocLink = document.getElementById("openDocLink");
+    const docPlaceholder = document.getElementById("docPlaceholder");
+    const docPdfFrame = document.getElementById("docPdfFrame");
+    const docImgPreview = document.getElementById("docImgPreview");
+    const docFileName = document.getElementById("docFileName");
+
+    const loginView = document.getElementById("loginView");
+    const dashboardView = document.getElementById("dashboardView");
+    const cardHeaderTitle = document.getElementById("cardHeaderTitle");
+    const loginForm = document.getElementById("loginForm");
+    const userIdInput = document.getElementById("userId");
+    const passwordInput = document.getElementById("password");
+    const togglePasswordBtn = document.getElementById("togglePassword");
+    const eyeIcon = document.getElementById("eyeIcon");
+    const loginMessage = document.getElementById("loginMessage");
+
+    const displayUserId = document.getElementById("displayUserId");
+    const tableUserId = document.getElementById("tableUserId");
+    const loginTimeEl = document.getElementById("loginTime");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    // Modals
+    const forgotModal = document.getElementById("forgotModal");
+    const forgotBtn = document.getElementById("forgotBtn");
+    const closeForgotModal = document.getElementById("closeForgotModal");
+    const cancelForgotBtn = document.getElementById("cancelForgotBtn");
+    const forgotForm = document.getElementById("forgotForm");
+    const forgotUserId = document.getElementById("forgotUserId");
+    const forgotMessage = document.getElementById("forgotMessage");
+
+    const changePwdModal = document.getElementById("changePwdModal");
+    const changePwdBtn = document.getElementById("changePwdBtn");
+    const dashChangePwdBtn = document.getElementById("dashChangePwdBtn");
+    const closeChangePwdModal = document.getElementById("closeChangePwdModal");
+    const cancelChangePwdBtn = document.getElementById("cancelChangePwdBtn");
+    const changePwdForm = document.getElementById("changePwdForm");
+    const cpUserId = document.getElementById("cpUserId");
+    const cpOldPwd = document.getElementById("cpOldPwd");
+    const cpNewPwd = document.getElementById("cpNewPwd");
+    const cpConfirmPwd = document.getElementById("cpConfirmPwd");
+    const changePwdMessage = document.getElementById("changePwdMessage");
+
+    function showMessage(el, text, type) {
+      el.textContent = text;
+      el.className = "status-message " + type;
+    }
+
+    function clearMessage(el) {
+      el.textContent = "";
+      el.className = "status-message";
+    }
+
+    // Show / Hide Password Toggle
+    togglePasswordBtn.addEventListener("click", () => {
+      const isPassword = passwordInput.type === "password";
+      passwordInput.type = isPassword ? "text" : "password";
+      togglePasswordBtn.setAttribute("aria-label", isPassword ? "Hide password" : "Show password");
+      eyeIcon.innerHTML = isPassword
+        ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line>'
+        : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+    });
+
+    // Login Form Submit
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      clearMessage(loginMessage);
+
+      const enteredId = userIdInput.value.trim();
+      const enteredPwd = passwordInput.value;
+
+      if (!enteredId || !enteredPwd) {
+        showMessage(loginMessage, "Please enter both User ID and Password.", "error");
+        return;
+      }
+
+      if (enteredId === VALID_USER_ID && enteredPwd === currentPassword) {
+        displayUserId.textContent = enteredId;
+        tableUserId.textContent = enteredId;
+        loginTimeEl.textContent = new Date().toLocaleString();
+        loginView.style.display = "none";
+        dashboardView.classList.add("active");
+        loginCard.classList.add("dashboard-open");
+        cardHeaderTitle.textContent = "Candidate Dashboard";
+        loadCandidateDocument();
+      } else {
+        showMessage(loginMessage, "Invalid User ID or Password. Please try again.", "error");
+      }
+    });
+
+    // Header Image: loads automatically from same folder (works locally & when hosted)
+    headerLogoImg.addEventListener("load", () => {
+      headerLogoImg.classList.add("visible");
+      siteHeader.classList.add("has-image");
+    });
+
+    headerLogoImg.addEventListener("error", () => {
+      headerLogoImg.classList.remove("visible");
+      siteHeader.classList.remove("has-image");
+    });
+
+    if (HEADER_IMAGE_FILE) {
+      headerLogoImg.src = HEADER_IMAGE_FILE;
+    }
+
+    // Candidate Document Viewer: loads automatically after login (works locally & when hosted)
+    function resetDocumentDisplay() {
+      docPdfFrame.style.display = "none";
+      docPdfFrame.src = "about:blank";
+      docImgPreview.style.display = "none";
+      docImgPreview.removeAttribute("src");
+      docPlaceholder.style.display = "block";
+      docFileName.textContent = "";
+      openDocLink.style.display = "none";
+    }
+
+    function loadCandidateDocument() {
+      if (!RESULT_DOCUMENT_FILE) {
+        resetDocumentDisplay();
+        return;
+      }
+      const lower = RESULT_DOCUMENT_FILE.toLowerCase();
+      docPlaceholder.style.display = "none";
+      docFileName.textContent = " — " + RESULT_DOCUMENT_FILE;
+      openDocLink.href = RESULT_DOCUMENT_FILE;
+      openDocLink.style.display = "inline-block";
+
+      if (lower.endsWith(".png") || lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".webp") || lower.endsWith(".gif")) {
+        docImgPreview.src = RESULT_DOCUMENT_FILE;
+        docImgPreview.style.display = "block";
+        docImgPreview.onerror = () => resetDocumentDisplay();
+      } else {
+        docPdfFrame.src = RESULT_DOCUMENT_FILE;
+        docPdfFrame.style.display = "block";
+      }
+    }
+
+    // Logout
+    logoutBtn.addEventListener("click", () => {
+      dashboardView.classList.remove("active");
+      loginCard.classList.remove("dashboard-open");
+      loginView.style.display = "block";
+      cardHeaderTitle.textContent = "Candidate Login";
+      loginForm.reset();
+      passwordInput.type = "password";
+      togglePasswordBtn.setAttribute("aria-label", "Show password");
+      clearMessage(loginMessage);
+      docPdfFrame.src = "about:blank";
+      docImgPreview.removeAttribute("src");
+    });
+
+    // Forgot Modal Handlers
+    function closeForgot() {
+      forgotModal.classList.remove("open");
+      forgotForm.reset();
+      clearMessage(forgotMessage);
+    }
+
+    forgotBtn.addEventListener("click", () => {
+      clearMessage(forgotMessage);
+      forgotModal.classList.add("open");
+      forgotUserId.focus();
+    });
+    closeForgotModal.addEventListener("click", closeForgot);
+    cancelForgotBtn.addEventListener("click", closeForgot);
+    forgotModal.addEventListener("click", (e) => {
+      if (e.target === forgotModal) closeForgot();
+    });
+
+    forgotForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const uid = forgotUserId.value.trim();
+      if (!uid) {
+        showMessage(forgotMessage, "Please enter your User ID.", "error");
+        return;
+      }
+      if (uid === VALID_USER_ID) {
+        showMessage(forgotMessage, "Demo mode: Password recovery request recorded for User ID " + uid + ".", "success");
+      } else {
+        showMessage(forgotMessage, "User ID not found. Please check and try again.", "error");
+      }
+    });
+
+    // Change Password Modal Handlers
+    function openChangePwd(prefillId) {
+      clearMessage(changePwdMessage);
+      cpUserId.value = prefillId || "";
+      changePwdModal.classList.add("open");
+      if (prefillId) {
+        cpOldPwd.focus();
+      } else {
+        cpUserId.focus();
+      }
+    }
+
+    function closeChangePwd() {
+      changePwdModal.classList.remove("open");
+      changePwdForm.reset();
+      clearMessage(changePwdMessage);
+    }
+
+    changePwdBtn.addEventListener("click", () => openChangePwd(userIdInput.value.trim()));
+    dashChangePwdBtn.addEventListener("click", () => openChangePwd(VALID_USER_ID));
+    closeChangePwdModal.addEventListener("click", closeChangePwd);
+    cancelChangePwdBtn.addEventListener("click", closeChangePwd);
+    changePwdModal.addEventListener("click", (e) => {
+      if (e.target === changePwdModal) closeChangePwd();
+    });
+
+    changePwdForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const uid = cpUserId.value.trim();
+      const oldP = cpOldPwd.value;
+      const newP = cpNewPwd.value;
+      const confP = cpConfirmPwd.value;
+
+      if (!uid || !oldP || !newP || !confP) {
+        showMessage(changePwdMessage, "All fields are required.", "error");
+        return;
+      }
+      if (uid !== VALID_USER_ID || oldP !== currentPassword) {
+        showMessage(changePwdMessage, "Invalid User ID or Old Password.", "error");
+        return;
+      }
+      if (newP !== confP) {
+        showMessage(changePwdMessage, "New Password and Confirm Password do not match.", "error");
+        return;
+      }
+      if (newP.length < 6) {
+        showMessage(changePwdMessage, "New Password must be at least 6 characters.", "error");
+        return;
+      }
+
+      currentPassword = newP;
+      showMessage(changePwdMessage, "Password updated for this session.", "success");
+    });
+
+    // Escape key closes modals
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeForgot();
+        closeChangePwd();
+      }
+    });
+  </script>
+</body>
+</html>
